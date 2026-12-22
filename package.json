@@ -1,0 +1,12 @@
+{
+  "name": "michis-1521",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "jugar": "vite --host",
+    "construir": "vite build",
+    "pruebas": "node --test pruebas/*.test.js"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "vite": "8.4.5" }
+}

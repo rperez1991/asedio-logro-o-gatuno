@@ -1,0 +1,14 @@
+MODELOS Y TEXTURAS (public/modelos, public/texturas)
+  Medieval Village MegaKit, de Quaternius. CC0 1.0. https://opengameart.org/content/medieval-village-megakit
+  Fantasy Props MegaKit, de Quaternius. CC0 1.0. https://opengameart.org/content/fantasy-props-megakit
+  Gato, búho y zorro animados, de Vuena. CC0 1.0. https://github.com/Vuena/free-low-poly-animals-cc0
+
+LÁMINAS (public/laminas)
+  Aportadas por el autor del juego.
+
+TIPOGRAFÍAS (public/fuentes)
+  Alegreya, The Alegreya Project Authors, https://github.com/huertatipografica/Alegreya, OFL 1.1
+  Pirata One, Rodrigo Fuenzalida y Nicolas Massi, https://fonts.google.com/specimen/Pirata+One, OFL 1.1
+
+DOCUMENTACIÓN
+  Consultadas, sin copiarlas, las reconstrucciones "Logroño en 1521" de TVT.exe.
