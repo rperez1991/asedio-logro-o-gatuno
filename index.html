@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Michis 1521: el sitio de Logroño</title>
+<meta name="description" content="Una aventura con gatos. Los franceses asedian Logroño y solo queda un héroe disponible: Champi, que ya se iba.">
+<meta name="theme-color" content="#14122b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f0922f' d='M4 4l7 6h10l7-6v17a12 9 0 0 1-24 0z'/%3E%3Cpath fill='%2314122b' d='M10 16h3v5h-3zM19 16h3v5h-3z'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<div id="puntos"></div>
+<header id="barra" hidden>
+  <p id="sitio"></p>
+  <nav>
+    <button id="b-mapa" type="button">Mapa</button><button id="b-ojo" type="button" aria-pressed="false">Ver todo</button><button id="b-pista" type="button">Pista</button><button id="b-mudo" type="button" aria-pressed="false">Sonido</button>
+  </nav>
+</header>
+<section id="mochila" aria-label="Mochila" hidden><p id="mano" aria-live="polite"></p><div id="cosas"></div></section>
+<section id="habla" hidden><div id="globo" role="button" tabindex="0" aria-label="Seguir"><b id="quien"></b><p id="frase" aria-live="polite"></p><i id="sigue" aria-hidden="true"></i></div><div id="opciones"></div></section>
+<div id="hallazgo" role="status" hidden></div>
+<div id="capa"></div>
+<noscript>Para jugar hace falta JavaScript.</noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

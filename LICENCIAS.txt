@@ -3,6 +3,9 @@ MODELOS Y TEXTURAS (public/modelos, public/texturas)
   Fantasy Props MegaKit, de Quaternius. CC0 1.0. https://opengameart.org/content/fantasy-props-megakit
   Gato, búho y zorro animados, de Vuena. CC0 1.0. https://github.com/Vuena/free-low-poly-animals-cc0
 
+SONIDO
+  Sintetizado por el propio juego (src/sonido.js).
+
 LÁMINAS (public/laminas)
   Aportadas por el autor del juego.
 

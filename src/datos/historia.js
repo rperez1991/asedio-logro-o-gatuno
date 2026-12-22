@@ -218,7 +218,7 @@ export const PUNTOS = {
 
   // ───────────── TABERNA ─────────────
   'taberna.parda': {
-    nombre: 'La Gata Parda', quien: 'parda', ver: ['!pardaFuera'],
+    nombre: 'La Gata Parda', quien: 'parda', ver: '!distraida|deudaBorrada',
     reglas: [
       { si: ['deudaBorrada', '!llaveDada'], da: 'llave', marca: 'llaveDada', di: `
         parda: Ni pescado fresco, ni limón, ni nada. Como pille a ese mocoso...

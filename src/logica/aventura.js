@@ -6,12 +6,13 @@ export const nuevo = (lugar = 'rua') => ({ lugar, mochila: [], marcas: [], visit
 
 const lista = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 
-/** Condiciones: 'marca', '!marca' o '#objeto' (lo llevas encima), también '!#objeto'. */
+/** Condiciones: 'marca', '!marca' o '#objeto' (lo llevas encima), también '!#objeto'. Con «|», basta una. */
 export function cumple(e, si) {
   return lista(si).every((c) => {
-    const no = c[0] === '!'; const k = no ? c.slice(1) : c;
-    const v = k[0] === '#' ? e.mochila.includes(k.slice(1)) : e.marcas.includes(k);
-    return v !== no;
+    return c.split('|').some((d) => {
+      const no = d[0] === '!'; const k = no ? d.slice(1) : d;
+      return (k[0] === '#' ? e.mochila.includes(k.slice(1)) : e.marcas.includes(k)) !== no;
+    });
   });
 }
 
