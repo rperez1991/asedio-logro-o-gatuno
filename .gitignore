@@ -2,3 +2,5 @@ node_modules/
 dist/
 # Originales a tamaño completo; el juego usa public/laminas
 Logrono_1521/
+.vercel
+.env*
