@@ -23,13 +23,14 @@ progress { appearance: none; width: 100%; height: 6px; border: 0; background: #0
 #puntos { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 #puntos button { position: absolute; left: 0; top: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; touch-action: manipulation; }
 #puntos button::before { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--hueso); border: 3px solid var(--tinta); box-shadow: 0 0 0 1.5px #f3e6c8b0; transition: scale .15s; }
-#puntos button:hover::before, #puntos button:focus-visible::before { scale: 1.35; background: var(--laton); }
+#puntos button:not(.salida)::before { opacity: 0; } #puntos.todo button::before, #puntos .tocado::before, #puntos button:focus-visible::before { opacity: 1 !important; } /* solo se ven al tocar, con «Ver todo» o con teclado */
+#puntos .tocado::before, #puntos button:focus-visible::before { scale: 1.35; background: var(--laton); }
 #puntos .salida::before { width: 34px; height: 34px; margin: -17px; border: 2px solid var(--hueso); box-shadow: 0 2px 6px #0008; background: var(--vino) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f3e6c8'%3E%3Cpath d='M6 3h2v18H6zM8 4h12l-4 4 4 4H8z'/%3E%3C/svg%3E") center / 20px no-repeat; }
 #puntos .salida:hover::before, #puntos .salida:focus-visible::before { background-color: #98263f; scale: 1.12; }
 #puntos .escondido::before { display: none; }
 #puntos span { position: absolute; left: 50%; bottom: calc(50% + 16px); transform: translateX(-50%); white-space: nowrap; padding: 2px 11px 3px; border-radius: 3px; background: var(--tinta); color: var(--hueso); font-size: 1rem; opacity: 0; pointer-events: none; transition: opacity .12s; }
 #puntos .salida span { bottom: calc(50% + 23px); background: var(--vino); }
-#puntos button:hover span, #puntos button:focus-visible span, #puntos.todo button:not(.escondido) span { opacity: 1; } #puntos button:hover { z-index: 999 !important; }
+#puntos button:hover span, #puntos .tocado span, #puntos button:focus-visible span, #puntos.todo button:not(.escondido) span { opacity: 1; } #puntos button:hover { z-index: 999 !important; }
 .hablando #puntos, .tapado #puntos { visibility: hidden; }
 
 /* ───── Barra ───── */

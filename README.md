@@ -13,14 +13,14 @@ Cinco capítulos, doce escenarios, objetos que se combinan, 12 michis escondidos
 - `npm install` y `npm run jugar`: abre la dirección que sale en la consola. Desde el móvil, en la misma red, vale la dirección «Network».
 - `npm run construir`: deja en `dist/` la web lista para subir a cualquier servidor o carpeta.
 
-Toca el suelo para andar y los puntos para actuar. Un objeto de la mochila se toca una vez para usarlo o juntarlo con otro, y dos para oír qué opina Michu. Con teclado, los números eligen respuesta y Escape abre la pausa.
+Toca el suelo para andar y cualquier cosa para actuar; «Ver todo» enseña dónde se puede tocar. Un objeto de la mochila se toca una vez para usarlo o juntarlo con otro, y dos para oír qué opina Michu. Con teclado, los números eligen respuesta y Escape abre la pausa.
 
 ## Por dentro
 
 - `src/datos/historia.js`: toda la historia, los objetos y las pistas.
 - `src/logica/`: motor de la aventura y caminos, sin 3D.
 - `src/vista/`: escenarios, gatos, cámara y entintado.
-- `src/ui/`, `src/sonido.js`: portada del periódico, estilos y sonido sintetizado.
+- `src/ui/`, `src/sonido.js`: portada del periódico, estilos y sonido (música y ambientes en `public/sonidos`).
 - `npm run pruebas`: juega la historia por código y comprueba que nunca te quedas atascado.
 - `pruebas/navegador.js`: robot que juega la partida entera pulsando los botones reales.
 - `arte/empaqueta.py`: cómo se hizo `kit.glb` con los packs originales.

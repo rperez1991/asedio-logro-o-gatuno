@@ -81,7 +81,7 @@ export const ESCENAS = {
     monta(o, S) {
       cuarto(o, -7.8, 7.8, -4.3, 4.6);
       // chimenea
-      o.caja(2.6, 1.5, 1, -5.9, 2.3, -3.9, 'piedra', ORO); for (const s of [-1, 1]) o.caja(.5, 1.7, 1, -5.9 + s * 1.05, .85, -3.9, 'piedra', ORO); o.caja(3, .22, 1.3, -5.9, 1.62, -3.8, 'madera', 0x8a5c3c); o.caja(1.7, 1.6, .1, -5.9, .8, -4.2, 'liso', 0x241720); o.caja(1.8, 1.6, .8, -5.9, 3.8, -4, 'piedra', ORO); S.fuego(-5.9, .1, -3.7, .9, 14); S.bloque(-5.9, -3.7, 3, 1.4); o.pon('Cauldron', -5.9, .75, -3.6, 0, .55);
+      o.caja(2.6, 1.5, 1, -5.9, 2.3, -3.9, 'piedra', ORO); for (const s of [-1, 1]) o.caja(.5, 1.7, 1, -5.9 + s * 1.05, .85, -3.9, 'piedra', ORO); o.caja(3, .22, 1.3, -5.9, 1.62, -3.8, 'madera', 0x8a5c3c); o.caja(1.7, 1.6, .1, -5.9, .8, -4.2, 'liso', 0x241720); o.caja(1.8, 1.6, .8, -5.9, 3.8, -4, 'piedra', ORO); for (const [x, y, z, r] of [[-6.1, .13, -3.6, .1], [-5.7, .13, -3.75, -.12], [-5.9, .33, -3.66, .3]]) o.cil(.12, .13, 1.05, x, y, z, 'madera', 0x7a5236, 9, 0, PI / 2 + (y > .2 ? .12 : 0), r); S.fuego(-5.9, .16, -3.5, .74, 14); S.bloque(-5.9, -3.7, 3, 1.4);
       // barra
       o.caja(4.4, 1.1, .8, 1.4, .55, -1.9, 'madera', 0xb07a4e); o.caja(4.7, .12, 1, 1.4, 1.14, -1.9, 'madera', 0xd29c68); S.bloque(1.4, -2.4, 4.6, 1.9); o.caja(1.4, .7, .8, 1.2, .35, -2.8, 'madera', 0x8a5c3c); for (const [n, x] of [['Mug', -.4], ['Bottle_1', 3.2], ['Mug', 2.6], ['Table_Plate', .1]]) o.pon(n, x, 1.2, -1.8, x, 1.3);
       // pizarra

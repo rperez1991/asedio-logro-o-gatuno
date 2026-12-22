@@ -4,7 +4,12 @@ MODELOS Y TEXTURAS (public/modelos, public/texturas)
   Gato, búho y zorro animados, de Vuena. CC0 1.0. https://github.com/Vuena/free-low-poly-animals-cc0
 
 SONIDO
-  Sintetizado por el propio juego (src/sonido.js).
+  Todas las grabaciones son CC0 1.0 (dominio público), bajadas de opengameart.org y recortadas o recodificadas. Autoría y página de origen:
+  Música, de RandomMind: medieval-market-day (mercado), medieval-harvest-season (ciudad), medieval-the-old-tower-inn (taberna), medieval-minstrel-dance (campamento), medieval-kings-feast (general), medieval-exploration (noche), medieval-battle (batalla), medieval-the-bards-tale (titulo), medieval-victory-theme (victoria), medieval-rejoicing (final)
+  Maullidos y ronroneo: cat-purr-meow, de Kerzoven; kitten-mew, de AntumDeluge; meow, de IgnasD
+  Ambientes: ambient-bird-sounds, de isaiah658; crickets-ambient-noise-loopable, de Wolfgang_; fireplace-sound-loop, de PagDev; crowded-pub, de Bobjt; crowd-shoutingspeaking-ambience, de StarNinjas; loopable-dungeon-ambience, de JaggedStone; sea-and-river-wave-sounds, de RandomMind; wind-whoosh-loop, de SketchMan3
+  Efectos: 50-rpg-sound-effects, de Kenney; 80-cc0-rpg-sfx, de rubberduck; cannon-fire, de Thimras
+  Campana, búho, tambor y laúd: sintetizados por el juego (src/sonido.js).
 
 LÁMINAS (public/laminas)
   Aportadas por el autor del juego.

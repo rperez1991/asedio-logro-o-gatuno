@@ -265,7 +265,7 @@ export const PUNTOS = {
       { con: 'trapoMojado', si: 'distraida', quita: 'trapoMojado', marca: 'deudaBorrada', di: `
         champi: Adiós, cuarenta y siete sardinas. Adiós, doce cuencos. Adiós, silla.
         champi: No es borrar una deuda. Es restaurar una pizarra.
-        parda: ¡CHAMPIIII! ¡Que en la calle no hay ni una raspa!` },
+        parda: ¡MICHUUUU! ¡Que en la calle no hay ni una raspa!` },
       { con: 'trapoMojado', di: `
         parda: ¿Qué haces con ese trapo?
         champi: Limpiar. Me importa mucho este local.
