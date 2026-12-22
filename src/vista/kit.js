@@ -16,12 +16,23 @@ const tex = (n) => {
   const t = texturas.load(`${RUTA}texturas/${n}.webp`);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = 4; return t;
 };
+/** Una franja limpia de un atlas (de y0 a y1), reflejada para que se repita sin costura. */
+const franja = (n, y0, y1) => {
+  const l = document.createElement('canvas'); l.width = 1024; l.height = Math.round((y1 - y0) * 2048); const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  texturas.load(`${RUTA}texturas/${n}.webp`, ({ image: i }) => { const c = l.getContext('2d'), h = l.height / 2, H = i.height; c.drawImage(i, 0, y0 * H, i.width, (y1 - y0) * H, 0, 0, 1024, h); c.scale(1, -1); c.drawImage(i, 0, y0 * H, i.width, (y1 - y0) * H, 0, -2 * h, 1024, h); t.needsUpdate = true; }); return t;
+};
+/** Banderas pintadas, con la cola partida: el aspa de Borgoña y las lises de Francia. */
+const pintada = (fn) => { const l = document.createElement('canvas'); l.width = 512; l.height = 512; const c = l.getContext('2d'); c.beginPath(); for (const p of [[0, 0], [512, 0], [400, 256], [512, 512], [0, 512]]) c.lineTo(...p); c.clip(); fn(c); const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const aspa = (c) => { c.fillStyle = '#fbf3e0'; c.fillRect(0, 0, 512, 512); c.fillStyle = '#c42f26'; for (const s of [-1, 1]) { c.save(); c.translate(215, 256); c.rotate(s * .86); c.fillRect(-400, -27, 800, 54); for (let i = -4; i < 5; i++) { c.save(); c.translate(i * 74, i % 2 ? -27 : 27); c.rotate(.5); c.fillRect(-15, -26, 30, 52); c.restore(); } c.restore(); } c.fillRect(0, 0, 512, 22); c.fillRect(0, 490, 512, 22); };
+const lises = (c) => { c.fillStyle = '#2f57b5'; c.fillRect(0, 0, 512, 512); c.fillStyle = '#f2c23c'; for (const [x, y] of [[110, 130], [290, 130], [110, 380], [290, 380], [200, 255]]) { for (const [a, dx] of [[0, 0], [-.6, -30], [.6, 30]]) { c.beginPath(); c.ellipse(x + dx, y - (a ? 4 : 18), 15, a ? 36 : 50, a, 0, 7); c.fill(); } c.fillRect(x - 38, y + 18, 76, 13); c.beginPath(); c.ellipse(x, y + 46, 13, 24, 0, 0, 7); c.fill(); } };
 export const M = {};
 export function creaMateriales() {
   const de = (n, op = {}) => comic({ map: tex(n), vertexColors: true, ...op });
   Object.assign(M, {
     ladrillo: de('Brick'), cal: de('Plaster'), canto: de('RockTrim'), teja: de('RoundTiles'), piedra: de('UnevenBrick'), madera: de('WoodTrim'),
     tela: de('Trim_Cloth', { side: THREE.DoubleSide }), mueble: de('Trim_Furniture'), metal: de('Trim_Metal'), trasto: de('Trim_Props'),
+    tabla: comic({ map: franja('WoodTrim', .004, .3), vertexColors: true }), sillar: comic({ map: franja('RockTrim', .592, .99), vertexColors: true }), hierro: comic({ vertexColors: true }),
+    bandera: comic({ map: pintada(aspa), alphaTest: .5, side: THREE.DoubleSide, vertexColors: true }), lirio: comic({ map: pintada(lises), alphaTest: .5, side: THREE.DoubleSide, vertexColors: true }),
     liso: comic({ vertexColors: true }), lona: comic({ vertexColors: true, side: THREE.DoubleSide }),
     hoja: comic({ vertexColors: true }), parra: comic({ vertexColors: true, side: THREE.DoubleSide, alphaMap: tex('VineLeaf'), alphaTest: .4 }),
     luz: new THREE.MeshBasicMaterial({ vertexColors: true }), cristal: new THREE.MeshBasicMaterial({ color: 0x3a4560 }),
@@ -33,7 +44,8 @@ const MAT = {
   MI_Trim_Cloth: 'tela', MI_Trim_Furniture: 'mueble', MI_Trim_Metal: 'metal', MI_Trim_Metal_Vertex: 'metal', MI_Trim_Props: 'trasto', MI_Trim_Props_Vertex: 'trasto',
   MI_UnevenBrick: 'piedra', MI_Vine: 'parra', MI_WindowGlass: 'cristal', MI_WoodTrim: 'madera', MI_WoodTrim_Wear: 'madera',
 };
-const CLARO = { cal: 1.75, piedra: 1.95, canto: 1.35, teja: 1.35, madera: 1.25, mueble: 1.3, metal: 1.3, trasto: 1.3 }; // las texturas vienen oscuras
+const PROPIA = { madera: 'tabla', canto: 'sillar', metal: 'hierro' }; // lo que se modela aquí no usa los atlas, que mezclan materiales
+const CLARO = { tabla: 1.6, sillar: 1.5, cal: 1.75, piedra: 1.95, canto: 1.35, teja: 1.35, madera: 1.25, mueble: 1.3, metal: 1.3, trasto: 1.3 }; // las texturas vienen oscuras
 const TINTE = { MI_UnevenBrick: 0xfff0d2, MI_Vine: 0x86b83c, MI_Plaster: 0xfff3dc, MI_RockTrim: 0xffecca, MI_Brick: 0xffe6c4 };
 
 const piezas = new Map(); // nombre → [{geo, mat, tinte}]
@@ -55,7 +67,7 @@ export class Obra {
     this.pila.push(this.pila.at(-1).clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3().setScalar(s)))); fn(); this.pila.pop();
   }
   geo(g, mat, tinte = 0xffffff, matriz = null, conserva = false) {
-    const b = conserva ? g.clone() : g; if (matriz) b.applyMatrix4(matriz); b.applyMatrix4(this.pila.at(-1));
+    if (!conserva) mat = PROPIA[mat] ?? mat; const b = conserva ? g.clone() : g; if (matriz) b.applyMatrix4(matriz); b.applyMatrix4(this.pila.at(-1));
     const n = b.attributes.position.count, cs = new Float32Array(n * 3), v = 1 + (this.azar() - .5) * .1;
     color.set(tinte).multiplyScalar(v * (CLARO[mat] ?? 1)); for (let i = 0; i < n; i++) color.toArray(cs, i * 3);
     b.setAttribute('color', new THREE.BufferAttribute(cs, 3));
@@ -65,6 +77,7 @@ export class Obra {
     if (!this.lotes.has(mat)) this.lotes.set(mat, []); this.lotes.get(mat).push(b); return this;
   }
   pon(nombre, x = 0, y = 0, z = 0, ry = 0, s = 1, tinte = null, rx = 0, rz = 0) {
+    if (nombre === 'Barrel') { const e = Array.isArray(s) ? s : [s, s, s]; this.pila.push(this.pila.at(-1).clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...e)))); barrica(this, .35, .9); this.pila.pop(); return this; }
     const ps = piezas.get(nombre); if (!ps) throw new Error(`No existe la pieza ${nombre}`);
     const e = Array.isArray(s) ? s : [s, s, s];
     const m = m4.clone().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(eu.set(rx, ry, rz)), new THREE.Vector3(...e));
@@ -72,22 +85,24 @@ export class Obra {
   }
   caja(w, h, d, x, y, z, mat, tinte, ry = 0, rx = 0, rz = 0, escala = .35) {
     const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, no = g.attributes.normal, po = g.attributes.position;
+    const veta = mat === 'madera', D = [w, h, d], desfase = veta ? x * .37 + y * .61 + z * .23 : 0; // la veta sigue el lado largo de cada cara
     for (let i = 0; i < uv.count; i++) {
-      const ax = Math.abs(no.getX(i)) > .5 ? [po.getZ(i), po.getY(i)] : Math.abs(no.getY(i)) > .5 ? [po.getX(i), po.getZ(i)] : [po.getX(i), po.getY(i)];
+      const P = [po.getX(i), po.getY(i), po.getZ(i)], [p, q] = Math.abs(no.getX(i)) > .5 ? [2, 1] : Math.abs(no.getY(i)) > .5 ? [0, 2] : [0, 1], ax = veta && D[q] > D[p] ? [P[q] + desfase, P[p] + desfase] : [P[p] + desfase, P[q] + desfase];
       uv.setXY(i, ax[0] * escala, ax[1] * escala);
     }
     return this.geo(g, mat, tinte, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
   }
   cil(r1, r2, h, x, y, z, mat, tinte, lados = 10, rx = 0, rz = 0, ry = 0) {
-    const g = new THREE.CylinderGeometry(r1, r2, h, lados), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(r2 * 2)), uv.getY(i) * h * .35);
+    const g = new THREE.CylinderGeometry(r1, r2, h, lados), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const a = uv.getX(i) * Math.max(1, Math.round(r2 * 2)), b = uv.getY(i) * h * .35; if (mat === 'madera') uv.setXY(i, b, a); else uv.setXY(i, a, b); }
     return this.geo(g, mat, tinte, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
   }
-  bola(r, x, y, z, mat, tinte, ey = 1, det = 1) {
+  bola(r, x, y, z, mat, tinte, ey = 1, det = 2) {
+    if (mat === 'canto') { mat = 'liso'; det = 1; tinte = color.set(tinte).multiplyScalar(.62).getHex(); } // una piedra suelta no lleva sillares
     return this.geo(new THREE.IcosahedronGeometry(r, det), mat, tinte, new THREE.Matrix4().makeScale(1, ey, 1).setPosition(x, y, z));
   }
   viga(a, b, r, mat = 'madera', tinte = 0x9a6a45) {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), l = d.length();
-    const g = new THREE.BoxGeometry(r, l, r); return this.geo(g, mat, tinte, new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
+    const g = new THREE.BoxGeometry(r, l, r), uv = g.attributes.uv, po = g.attributes.position, no = g.attributes.normal, k = a[0] * .37 + a[2] * .53; for (let i = 0; i < uv.count; i++) uv.setXY(i, po.getY(i) * .35 + k, (Math.abs(no.getX(i)) > .5 ? po.getZ(i) : po.getX(i)) * .6 + k); return this.geo(g, mat, tinte, new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
   }
   /** Una malla por material. */
   acaba() {
@@ -148,7 +163,7 @@ export function muralla(o, x0, x1, z, alto = 6, fondo = 1.6, tinte = 0xfff0d2) {
 }
 export function torre(o, x, z, { a = 5, alto = 11, almenada = true, y = 0, tinte = 0xfff0d2, tejado = false } = {}) {
   o.caja(a, alto, a, x, y + alto / 2, z, 'piedra', tinte); o.caja(a + .5, .4, a + .5, x, y + alto - .8, z, 'canto', 0xffe2ae);
-  for (const Y of [alto * .45, alto * .72]) for (const [dx, dz, r] of [[0, a / 2, 0], [a / 2, 0, 1], [-a / 2, 0, 1]]) { o.caja(r ? .1 : .5, 1.3, r ? .5 : .1, x + dx, y + Y, z + dz, 'liso', 0x3b2a3a); }
+  for (const Y of [alto * .45, alto * .72]) for (const [dx, dz, r] of [[0, a / 2, 0], [a / 2, 0, 1], [-a / 2, 0, 1]]) { o.caja(r ? .1 : .95, 1.9, r ? .95 : .1, x + dx, y + Y, z + dz, 'canto', 0xffe2ae); for (const [w, h] of [[.2, 1.35], [.6, .2]]) o.caja(r ? .16 : w, h, r ? w : .16, x + dx, y + Y + (h < 1 ? .15 : 0), z + dz, 'liso', 0x2c1f2c); }
   if (tejado) o.pon('Roof_Tower_RoundTiles', x, y + alto, z, 0, [a / 4, .55, a / 4], 0xffc9a0);
   if (almenada) for (const s of [-1, 1]) { for (let q = -a / 2 + .4; q <= a / 2; q += 1.4) { o.caja(.9, 1, .5, x + q, y + alto + .4, z + s * a / 2, 'piedra', tinte); o.caja(.5, 1, .9, x + s * a / 2, y + alto + .4, z + q, 'piedra', tinte); } }
 }
@@ -170,8 +185,9 @@ export function aguja(o, x, y, z, s = 1) {
 }
 export function arbol(o, x, z, s = 1, tono = 0x5f9a3c, alto = false) {
   o.cil(.16 * s, .28 * s, 2.2 * s, x, 1.1 * s, z, 'madera', 0x8a5f40, 7);
-  if (alto) { for (let i = 0; i < 5; i++) o.bola((1.05 - i * .16) * s, x, (2 + i * 1.15) * s, z, 'hoja', i % 2 ? tono : 0x4d8534, 1.25, 1); return; }
-  for (let i = 0; i < 7; i++) { const a = i * 2.4; o.bola((.8 + o.azar() * .5) * s, x + Math.cos(a) * .8 * s * (i ? 1 : 0), (2.7 + o.azar() * 1.1) * s, z + Math.sin(a) * .8 * s * (i ? 1 : 0), 'hoja', [tono, 0x7db548, 0x4d8534][i % 3], .85, 1); }
+  if (alto) { for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) { const a = k * 1.57 + i * .8, r = (.95 - i * .095) * s; o.bola(r * .62, x + Math.cos(a) * r * .42, (1.5 + i * .74 - i * i * .036) * s, z + Math.sin(a) * r * .42, 'hoja', (i + k) % 3 ? tono : 0x4d8534, 1.35, 1); } return; }
+  for (const [q, y1] of [[-.7, 2.5], [.75, 2.7]]) o.viga([x, 1.5 * s, z], [x + q * s, y1 * s, z + .1], .13 * s, 'madera', 0x8a5f40);
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, h = i / 25, r = Math.sin(.5 + h * 2.4) * 1.35; o.bola((.5 + o.azar() * .22) * s, x + Math.cos(a) * r * s, (2.2 + h * 2.1) * s, z + Math.sin(a) * r * .85 * s, 'hoja', h > .66 ? 0x8cc452 : h > .3 ? tono : 0x4d8534, .85, 1); }
 }
 export function mata(o, x, z, s = 1, tono = 0x6fa53f) {
   for (let i = 0; i < 6; i++) { const a = o.azar() * 6.3; o.geo(new THREE.ConeGeometry(.05 * s, (.4 + o.azar() * .4) * s, 3), 'hoja', i % 2 ? tono : 0x4d8534, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler((o.azar() - .5) * .8, a, (o.azar() - .5) * .8)).setPosition(x + Math.cos(a) * .18 * s, .22 * s, z + Math.sin(a) * .18 * s)); }
@@ -184,7 +200,7 @@ export function carpa(o, x, y, z, a = 2.4, d = 1.3, c1 = 0xd8402f, c2 = 0xfbe9cc
   const n = 7; for (let i = 0; i < n; i++) { const w = a / n; o.caja(w, .05, d, x - a / 2 + w * (i + .5), y, z, 'lona', i % 2 ? c2 : c1, 0, .38); o.caja(w, .28, .04, x - a / 2 + w * (i + .5), y - .36, z + d / 2 * .93, 'lona', i % 2 ? c2 : c1); }
 }
 export function tela(o, x, y, z, w, h, tinte, ry = 0) {
-  const g = new THREE.PlaneGeometry(w, h, 8, 4), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 5 + o.azar()) * .08 * (.5 - p.getY(i) / h)); g.computeVertexNormals();
+  const g = new THREE.PlaneGeometry(w, h, 28, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w, v = .5 - p.getY(i) / h; p.setXYZ(i, p.getX(i) * (1 - v * .06), p.getY(i) - Math.cos(u * 6.28) * .03 - Math.abs(Math.sin(u * 9.4)) * .035 * v, (Math.sin(u * 17 + x) * .07 + Math.sin(u * 7) * .05) * (.35 + v)); } g.computeVertexNormals();
   o.geo(g, 'lona', tinte, new THREE.Matrix4().makeRotationY(ry).setPosition(x, y - h / 2, z));
 }
 /** Muro con un arco: la forma se recorta y se le da fondo. */
@@ -199,8 +215,30 @@ export function arco(o, x, y, z, { w = 6, h = 5, luz = 3, imposta = 1.6, fondo =
   });
 }
 export function tonel(o, x, y, z, s = 1, ry = 0) {
-  o.en(x, y, z, ry, () => { o.pon('Barrel', 0, .62, .62, 0, [1.6, 1.5, 1.6], null, Math.PI / 2 * -1); o.caja(1.3, .3, .2, 0, .15, -.4, 'madera', 0x9a6a45); o.caja(1.3, .3, .2, 0, .15, .35, 'madera', 0x9a6a45); }, s);
+  o.en(x, y, z, ry, () => { o.pon('Barrel', 0, .62, .62, 0, [1.6, 1.5, 1.6], null, Math.PI / 2 * -1); o.caja(1.3, .3, .2, 0, .15, -.4, 'madera', 0x9a6a45); o.caja(1.3, .3, .2, 0, .15, .35, 'madera', 0x9a6a45); o.cil(.045, .06, .2, 0, .36, .68, 'liso', 0xd9a531, 12, Math.PI / 2); o.caja(.16, .05, .05, 0, .44, .74, 'liso', 0xd9a531); }, s);
 }
+/** Barrica de pie, con duelas, aros y tapas de tablas. r: radio en la panza. */
+export function barrica(o, r, l, { tapas = true } = {}) {
+  const N = 20, R = (t) => r * (1 - .17 * (2 * t - 1) ** 2), roble = [0xb8763c, 0xa3652f, 0xc4844a, 0xae6d36], ri = R(0) * .88;
+  for (let k = 0; k < N; k++) { const a0 = (k + .035) / N * 6.2832, a1 = (k + .965) / N * 6.2832, v = [], ix = []; for (let i = 0; i <= 10; i++) { const t = i / 10; for (const a of [a0, a1]) v.push(Math.sin(a) * R(t), t * l, Math.cos(a) * R(t)); if (i < 10) { const b = i * 2; ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); o.geo(g, 'liso', roble[(k * 7) % 4]); }
+  o.geo(new THREE.LatheGeometry(Array.from({ length: 11 }, (_, i) => new THREE.Vector2(R(i / 10) * .985, i / 10 * l)), 28), 'lona', 0x4a2a18);
+  for (const t of [.05, .19, .33, .67, .81, .95]) o.geo(new THREE.TorusGeometry(R(t) * 1.005, r * .022, 6, 36).rotateX(Math.PI / 2).scale(1, 2.3, 1), 'liso', 0x7d8496, new THREE.Matrix4().setPosition(0, t * l, 0));
+  for (const s of [0, 1]) o.en(0, 0, 0, 0, () => { // cada testa: canto de las duelas y, algo hundida, la tapa
+    const gira = new THREE.Matrix4().makeRotationX(s ? -Math.PI / 2 : Math.PI / 2); o.geo(new THREE.RingGeometry(ri, R(0), 40), 'liso', 0xd9a066, gira.clone().setPosition(0, s * l, 0)); if (tapas) testa(o, ri, gira.clone().setPosition(0, s ? l - r * .09 : r * .09, 0)); });
+}
+/** Tapa redonda de tablas, mirando a +z antes de aplicar la matriz. */
+export function testa(o, r, m) { const n = 6; for (let i = 0; i < n; i++) { const a = -r + i * 2 * r / n + r * .012, b = -r + (i + 1) * 2 * r / n - r * .012, p = []; for (let k = 0; k <= 8; k++) { const x = a + (b - a) * k / 8; p.push(new THREE.Vector2(x, Math.sqrt(Math.max(0, r * r - x * x)))); } for (let k = 8; k >= 0; k--) p.push(new THREE.Vector2(p[k].x, -p[k].y)); o.geo(new THREE.ShapeGeometry(new THREE.Shape(p)), 'liso', [0xd09552, 0xbd8244, 0xc98d4c][i % 3], m); } o.geo(new THREE.CircleGeometry(r, 32), 'liso', 0x4a2a18, m.clone().multiply(new THREE.Matrix4().setPosition(0, 0, -r * .015))); }
+/** Bandera al viento; (x, y) es la esquina del mástil. */
+export function bandera(o, x, y, z, w, h, cual = 'bandera') { const g = new THREE.PlaneGeometry(w, h, 24, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w + .5; p.setXYZ(i, p.getX(i), p.getY(i) + Math.sin(u * 6) * .05 * h * u, Math.sin(u * 8 + p.getY(i) / h) * .11 * w * u); } g.computeVertexNormals(); o.geo(g, cual, 0xffffff, new THREE.Matrix4().setPosition(x + w / 2, y - h / 2, z)); }
+/** Casaca o calzas tendidas, con sus pinzas. */
+export function prenda(o, x, y, z, tipo, c) {
+  const s = new THREE.Shape(), P = tipo === 'casaca' ? [[-.2, 0], [-.34, -.05], [-.56, -.62], [-.4, -.7], [-.27, -.36], [-.34, -1.08], [0, -1.02], [.34, -1.08], [.27, -.36], [.4, -.7], [.56, -.62], [.34, -.05], [.2, 0], [0, -.1]] : [[-.27, 0], [.27, 0], [.36, -.88], [.09, -.9], [0, -.3], [-.09, -.9], [-.36, -.88]];
+  P.forEach((p, i) => (i ? s.lineTo(...p) : s.moveTo(...p))); o.geo(new THREE.ExtrudeGeometry(s, { depth: .05, bevelSize: .025, bevelThickness: .025, bevelSegments: 2 }), 'liso', c, new THREE.Matrix4().setPosition(x, y, z));
+  if (tipo === 'casaca') { o.viga([x, y - .12, z + .08], [x, y - 1, z + .08], .02, 'liso', 0x1f3a7a); for (const q of [-1, 1]) { for (let i = 0; i < 4; i++) o.bola(.026, x + q * .09, y - .28 - i * .17, z + .09, 'liso', 0xf2c23c, 1, 1); o.viga([x + q * .38, y - .62, z + .04], [x + q * .54, y - .55, z + .04], .1, 'liso', 0xfbf1dc); } } else o.caja(.56, .09, .11, x, y - .05, z + .025, 'liso', 0xd9b98a);
+  for (const q of [-.2, .2]) o.caja(.045, .15, .12, x + q, y + .01, z + .03, 'liso', 0xc99a66);
+}
+/** Saco de harina atado, con su espiga. */
+export function saco(o, x, z, s = 1, ry = 0, y = 0) { o.en(x, y, z, ry, () => { o.geo(new THREE.LatheGeometry([[0, 0], [.34, .02], [.47, .18], [.48, .42], [.36, .66], [.17, .8], [.2, .92], [.29, 1.02], [.22, 1], [0, .9]].map((p) => new THREE.Vector2(...p)), 24), 'lona', 0xeedcb6); o.geo(new THREE.TorusGeometry(.18, .04, 8, 20).rotateX(Math.PI / 2), 'liso', 0xa8683a, new THREE.Matrix4().setPosition(0, .8, 0)); for (const q of [-1, 1]) for (let i = 0; i < 3; i++) o.geo(new THREE.SphereGeometry(.05, 8, 6), 'liso', 0xc98f1f, new THREE.Matrix4().makeRotationZ(q * -.6).scale(new THREE.Vector3(.7, 1.5, .5)).setPosition(q * .065, .26 + i * .11, .47)); o.viga([0, .14, .48], [0, .56, .44], .025, 'liso', 0xa8741a); }, s); }
 export function escalera(o, x, z, alto, ry = 0, incl = .22) {
   o.en(x, 0, z, ry, () => { for (const s of [-.3, .3]) o.viga([s, 0, alto * incl], [s, alto, 0], .11); for (let k = .4; k < alto; k += .42) o.viga([-.38, k, alto * incl * (1 - k / alto)], [.38, k, alto * incl * (1 - k / alto)], .08); });
 }

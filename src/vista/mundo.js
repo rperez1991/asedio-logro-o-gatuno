@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { cargaKit, creaMateriales, Obra, M, suelto } from './kit.js';
 import { cargaGatos, Gato, ESCALA } from './gatos.js';
 import { ESCENAS } from './escenas.js';
-import { ICONOS } from './iconos.js';
+import { ICONOS, INCLINA } from './iconos.js';
 import { rejilla, camino } from '../logica/ruta.js';
 import { cumple } from '../logica/aventura.js';
 
@@ -30,10 +30,24 @@ const ENTINTA = { // la segunda derivada de la profundidad es cero en los planos
     }`,
 };
 
+const CONTORNO = { // para los objetos de la mochila: silueta gruesa, aristas finas y un filo de luz
+  vertexShader: ENTINTA.vertexShader,
+  fragmentShader: `varying vec2 u; uniform sampler2D c, d; uniform float n, f, lado;
+    float z(vec2 q){ return n * f / (f - texture2D(d, q).x * (f - n)); }
+    void main(){
+      vec4 k = texture2D(c, u); float a = k.a, m = a, luz = 1.;
+      for (int i = 0; i < 24; i++) { float g = float(i) * .2618; vec2 v = vec2(cos(g), sin(g)); m = max(m, texture2D(c, u + v * .017).a); if (dot(v, vec2(-.6, .8)) > .5) luz = min(luz, texture2D(c, u + v * .02).a); }
+      float p = .0034, o = z(u), e = max(abs(z(u + vec2(p, 0.)) + z(u - vec2(p, 0.)) - 2. * o), abs(z(u + vec2(0., p)) + z(u - vec2(0., p)) - 2. * o)) / lado;
+      vec3 t = vec3(.012, .006, .014), q = a > 0. ? k.rgb / a : t; q = mix(q, vec3(1., .93, .78), (1. - luz) * .5); q = mix(q, t, smoothstep(.05, .14, e) * .85);
+      q = mix(t, q, a); q = mix(q * 12.92, 1.055 * pow(max(q, 0.), vec3(1. / 2.4)) - .055, step(.0031308, q)); gl_FragColor = vec4(q, m);
+    }`,
+};
+
 const halo = (() => { const l = document.createElement('canvas'); l.width = l.height = 64; const c = l.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.35, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(l); })();
 const cielo = (a, b) => { const l = document.createElement('canvas'); l.width = 4; l.height = 256; const c = l.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, a); g.addColorStop(.62, b); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; return t; };
-const llama = new THREE.MeshBasicMaterial({ color: 0xff7a1e }), yema = new THREE.MeshBasicMaterial({ color: 0xffe27a });
-const conoLlama = new THREE.ConeGeometry(.5, 1.5, 7).translate(0, .75, 0);
+const llama = new THREE.MeshBasicMaterial({ color: 0xff8a1e }), yema = new THREE.MeshBasicMaterial({ color: 0xffd84a }), brasa = new THREE.MeshBasicMaterial({ color: 0xe8431a }), nucleo = new THREE.MeshBasicMaterial({ color: 0xfff6c4 }), LLAMAS = [llama, yema, brasa, nucleo];
+const conoLlama = new THREE.LatheGeometry([[0, 0], [.3, .05], [.47, .22], [.5, .42], [.42, .66], [.27, .92], [.13, 1.18], [.04, 1.38], [0, 1.5]].map((p) => new THREE.Vector2(...p)), 16); // una lengua de fuego, con la punta vencida
+{ const p = conoLlama.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + Math.sin(y * 2.6) * .07 * y); } }
 
 export class Mundo {
   constructor(lienzo) {
@@ -65,7 +79,7 @@ export class Mundo {
     const puerta = desde && Object.entries(D.p).find(([id]) => id === desde); let [x, z] = D.inicio; if (puerta) { const q = camino(this.g, D.inicio[0], D.inicio[1], puerta[1][0], puerta[1][2] + .4).at(-1); if (q) [x, z] = q; }
     this.heroe.obj.position.set(x, 0, z); this.heroe.giro = this.heroe.obj.rotation.y = x < 0 ? .9 : -.9; this.ruta = []; this.heroe.hace('idle'); this.habla(null); this.colocaCamara(1);
   }
-  limpia() { if (!this.s) return; this.heroe.obj.removeFromParent(); const suyos = new Set(Object.values(M)); this.s.traverse((m) => { if (m.isMesh && m.userData.propia !== false && !m.isSkinnedMesh) m.geometry.dispose(); if (m.isInstancedMesh || m.isLight) m.dispose?.(); if (m.material && !suyos.has(m.material) && m.material !== llama && m.material !== yema && !m.isSkinnedMesh) m.material.dispose(); if (m.isSkinnedMesh) m.skeleton.dispose(); }); this.s.background?.dispose(); }
+  limpia() { if (!this.s) return; this.heroe.obj.removeFromParent(); const suyos = new Set(Object.values(M)); this.s.traverse((m) => { if (m.isMesh && m.userData.propia !== false && !m.isSkinnedMesh) m.geometry.dispose(); if (m.isInstancedMesh || m.isLight) m.dispose?.(); if (m.material && !suyos.has(m.material) && !LLAMAS.includes(m.material) && !m.isSkinnedMesh) m.material.dispose(); if (m.isSkinnedMesh) m.skeleton.dispose(); }); this.s.background?.dispose(); }
 
   ayudas() {
     const s = this.s, si = (ob, c) => { s.add(ob); if (c) this.conds.push([ob, c]); return ob; }, T = this;
@@ -74,7 +88,7 @@ export class Mundo {
       bloque: (x, z, w, d, c) => T.bloques.push([x, z, w, d, c]),
       brillo: (x, y, z, r, c, cond) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: c, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: T.hora === 'dia' ? .35 : .8 })); q.scale.setScalar(r); q.position.set(x, y, z); return si(q, cond); },
       lampara: (x, y, z, i, c) => { if (T.luces++ > 3) return; const l = new THREE.PointLight(0xffc890, i * .7, 11, 1.4); l.position.set(x, y, z); si(l, c); },
-      fuego: (x, y, z, t, i, c) => { const g = new THREE.Group(); g.position.set(x, y, z); for (const [m, k, dx] of [[llama, 1, 0], [llama, .7, .3], [llama, .65, -.32], [yema, .55, 0]]) { const f = new THREE.Mesh(conoLlama, m); f.userData.propia = false; f.scale.setScalar(t * k); f.position.set(dx * t, 0, m === yema ? .3 * t : 0); f.userData.k = t * k; g.add(f); T.fuegos.push(f); } si(g, c); S.brillo(x, y + t * .7, z + .2, t * 4.5, 0xff9a3a, c); if (i) S.lampara(x, y + t * 1.4, z + .8, i, c); },
+      fuego: (x, y, z, t, i, c) => { const g = new THREE.Group(); g.position.set(x, y, z); for (const [m, k, dx, dz] of [[brasa, 1.12, 0, -.1], [brasa, .74, .36, -.05], [brasa, .68, -.38, -.05], [llama, .84, .02, .22], [llama, .52, .3, .2], [llama, .48, -.31, .2], [yema, .56, 0, .5], [nucleo, .3, 0, .72]]) { const f = new THREE.Mesh(conoLlama, m); f.userData.propia = false; f.scale.setScalar(t * k); f.position.set(dx * t, 0, dz * t); f.userData.k = t * k; g.add(f); T.fuegos.push(f); } si(g, c); S.brillo(x, y + t * .7, z + .2, t * 4.5, 0xff9a3a, c); if (i) S.lampara(x, y + t * 1.4, z + .8, i, c); },
       antorcha: (x, y, z, c) => { S.si(c, (o) => { o.cil(.06, .04, .6, x, y - .25, z, 'madera', 0x9a6a45, 7); o.cil(.1, .07, .14, x, y + .05, z, 'liso', 0x4a3a3a, 8); }); S.fuego(x, y + .1, z, .22, 0, c); if (T.hora !== 'dia') S.lampara(x, y + .4, z + 1, 9, c); },
       agua: (x0, x1, z0, z1, y) => { const h = HORAS[T.hora], m = new THREE.ShaderMaterial({ fog: false, uniforms: { t: { value: 0 }, a: { value: new THREE.Color(T.hora === 'noche' ? 0x1d3a80 : T.hora === 'tarde' ? 0x4a78a8 : 0x2a94b4) }, b: { value: new THREE.Color(T.hora === 'noche' ? 0x6f9af0 : T.hora === 'tarde' ? 0xffcf98 : 0xb4f0ec) }, n: { value: new THREE.Color(h[2]) } }, vertexShader: 'varying vec3 p; void main(){ vec4 w = modelMatrix * vec4(position, 1.); p = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: `varying vec3 p; uniform float t; uniform vec3 a, b, n;
           void main(){ float o = sin(p.x * .7 + sin(p.z * 1.9 + t) * 1.4 + t * .6) * sin(p.z * 2.6 - t * .8 + sin(p.x * .45) * 2.) ; float l = distance(p, cameraPosition); float k = smoothstep(.72, .78, o) * .8 + smoothstep(.2, .24, o) * .16; gl_FragColor = vec4(mix(mix(a, b, k), n, smoothstep(30., 130., l) * .6), 1.); #include <colorspace_fragment>
@@ -128,7 +142,7 @@ export class Mundo {
     this.reloj.update(); const real = this.reloj.getDelta(), dt = Math.min(.05, real); this.t += dt; if (!this.s) return; const h = this.heroe, p = h.obj.position;
     if (this.ruta.length) { const [x, z] = this.ruta[0], dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), v = (this.corre ? 5.6 : 3) * dt; h.hace(this.corre ? 'run' : 'walk', { vel: this.corre ? 1.15 : 1.3 }); if (d > .02) h.giro = Math.atan2(dx, dz); if (d <= v) { p.x = x; p.z = z; this.ruta.shift(); if (!this.ruta.length) { h.hace('idle'); this.llegada?.(true); } } else { p.x += dx / d * v; p.z += dz / d * v; } }
     h.paso(dt); for (const g of Object.values(this.gatos)) { if (!g.obj.visible) continue; if (g.ojea && Math.hypot(p.x - g.obj.position.x, p.z - g.obj.position.z) < 4.5) g.mira(p.x, p.z); else if (g.ojea) g.giro = 0; g.paso(dt); }
-    for (const [i, f] of this.fuegos.entries()) { const k = f.userData.k; f.scale.set(k * (.9 + Math.sin(this.t * 9 + i) * .1), k * (1 + Math.sin(this.t * 13 + i * 2) * .2), k); f.rotation.y = this.t * 2 + i; }
+    for (const [i, f] of this.fuegos.entries()) { const k = f.userData.k; f.scale.set(k * (.9 + Math.sin(this.t * 9 + i) * .1), k * (1 + Math.sin(this.t * 13 + i * 2) * .2), k); f.rotation.z = Math.sin(this.t * 5 + i * 1.7) * .09; }
     for (const [g, c] of this.giros) if (cumple(this.e, c)) g.rotation.z += dt * .8; if (this.agua) this.agua.uniforms.t.value = this.t; if (this.sombra?.visible) this.sombra.rotation.z = Math.sin(this.t * 1.1) * .02;
     if (this.polvo) { const a = this.polvo.geometry.attributes.position, b = this.polvo.userData.base; for (let i = 0; i < a.count; i++) a.setXYZ(i, b[i * 3] + Math.sin(this.t * .5 + i) * .6, b[i * 3 + 1] + Math.sin(this.t * .8 + i * 2) * .3, b[i * 3 + 2]); a.needsUpdate = true; }
     this.colocaCamara(1 - Math.exp(-dt * 3.4)); this.pinta(); this.alCuadro();
@@ -138,15 +152,23 @@ export class Mundo {
   pinta() { this.r.setRenderTarget(this.rt); this.r.render(this.s, this.camara); this.r.setRenderTarget(null); this.r.render(this.pase, this.plana); }
   set oscuro(v) { this.tinta.uniforms.oscuro.value = v; }
 
-  /** Champi en su pedestal, de día, con la ciudad detrás. */
+  /** Michu en su pedestal, de día, con la ciudad detrás. */
   epilogo(e) { this.escena('plaza', { ...e, marcas: e.marcas.filter((m) => m !== 'cap3' && m !== 'cap4') }); const h = this.heroe; h.viste('heroe'); h.obj.position.set(.5, 1.55, .6); h.giro = h.obj.rotation.y = .25; h.hace('sit'); this.plano = [.5, 2, .4, this.vertical ? 5.6 : 4.8, .5]; this.colocaCamara(1); }
   foto(w, h) { this.pinta(); const c = this.r.domElement, l = document.createElement('canvas'); l.width = w; l.height = h; const k = Math.min(c.width / w, c.height / h), a = w * k, b = h * k; l.getContext('2d').drawImage(c, (c.width - a) / 2, Math.max(0, (c.height - b) * .42), a, b, 0, 0, w, h); return l; }
 
+  /** Retrato de un objeto: con sombra propia, contorno de tinta y fondo transparente. Se pinta grande y se reduce. */
   icono(id) {
     this.fotos ??= {}; if (this.fotos[id]) return this.fotos[id];
-    const s = new THREE.Scene(), g = suelto(ICONOS[id]), n = 144; s.add(g, new THREE.HemisphereLight(0xffffff, 0xd0a080, 2.2)); const l = new THREE.DirectionalLight(0xffffff, 2.4); l.position.set(-2, 4, 5); s.add(l); s.background = new THREE.Color(0x4b4168);
-    const b = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere()), c = new THREE.OrthographicCamera(-b.radius, b.radius, b.radius, -b.radius, .01, b.radius * 8); c.position.copy(b.center).add(new THREE.Vector3(.7, .8, 2).normalize().multiplyScalar(b.radius * 3)); c.lookAt(b.center);
-    const R = this.r, q = R.getPixelRatio(), v = R.getViewport(new THREE.Vector4()); R.setRenderTarget(null); R.setViewport(0, 0, n / q, n / q); R.setScissor(0, 0, n / q, n / q); R.setScissorTest(true); R.render(s, c); R.setScissorTest(false); R.setViewport(v);
-    const f = document.createElement('canvas'); f.width = f.height = n; f.getContext('2d').drawImage(R.domElement, 0, R.domElement.height - n, n, n, 0, 0, n, n); g.traverse((m) => m.geometry?.dispose()); return (this.fotos[id] = f.toDataURL());
+    const N = 640, R = this.r, s = new THREE.Scene(), g = suelto(ICONOS[id]); g.rotation.z = INCLINA[id] ?? 0; s.add(g, new THREE.HemisphereLight(0xfff4e4, 0x8a78a8, 1.5));
+    const b = new THREE.Box3().setFromObject(g, true), m = b.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(.55, .62, 2).normalize(), c = new THREE.PerspectiveCamera(24, 1, .1, 100);
+    c.position.copy(m).add(dir); c.lookAt(m); c.updateMatrixWorld(); // encuadre justo: se mide el objeto visto desde la cámara
+    let r = 0; const v = new THREE.Vector3(), q = new THREE.Box2(), I = c.matrixWorldInverse; g.updateMatrixWorld(true); g.traverse((x) => { const p = x.geometry?.attributes.position; if (p) for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld).applyMatrix4(I); q.expandByPoint(new THREE.Vector2(v.x, v.y)); r = Math.max(r, v.z); } });
+    const t = q.getSize(new THREE.Vector2()), k = q.getCenter(new THREE.Vector2()), lado = Math.max(t.x, t.y) / 2, d = lado * 1.14 / Math.tan(c.fov * Math.PI / 360); m.add(new THREE.Vector3(k.x, k.y, 0).transformDirection(c.matrixWorld).multiplyScalar(k.length())); c.position.copy(m).addScaledVector(dir, d + Math.max(0, r + 1)); c.near = d * .4; c.far = d * 3; c.updateProjectionMatrix();
+    const l = new THREE.DirectionalLight(0xfff2dc, 3.1); l.position.copy(m).add(new THREE.Vector3(-2, 3.4, 3).multiplyScalar(lado * 2)); l.target.position.copy(m); l.castShadow = true; l.shadow.mapSize.setScalar(1024); Object.assign(l.shadow.camera, { left: -lado * 2, right: lado * 2, top: lado * 2, bottom: -lado * 2, near: .01, far: lado * 20 }); l.shadow.normalBias = lado * .03; s.add(l, l.target);
+    const a = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(N, N) }), z = new THREE.WebGLRenderTarget(N, N), px = new Uint8Array(N * N * 4), antes = R.getClearColor(new THREE.Color()), alfa = R.getClearAlpha();
+    const tinta = new THREE.ShaderMaterial({ ...CONTORNO, depthTest: false, depthWrite: false, uniforms: { c: { value: a.texture }, d: { value: a.depthTexture }, n: { value: c.near }, f: { value: c.far }, lado: { value: lado } } }), pase = new THREE.Scene(), hoja = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), tinta); hoja.frustumCulled = false; pase.add(hoja);
+    R.setClearColor(0, 0); R.setRenderTarget(a); R.clear(); R.render(s, c); R.setRenderTarget(z); R.clear(); R.render(pase, this.plana); R.readRenderTargetPixels(z, 0, 0, N, N, px); R.setRenderTarget(null); R.setClearColor(antes, alfa);
+    const lienzo = (n) => Object.assign(document.createElement('canvas'), { width: n, height: n }), G = lienzo(N), f = lienzo(192), im = new ImageData(N, N); for (let y = 0; y < N; y++) im.data.set(px.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); G.getContext('2d').putImageData(im, 0, 0);
+    const x = f.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(G, 0, 0, 192, 192); g.traverse((o) => o.geometry?.dispose()); l.dispose(); a.depthTexture.dispose(); a.dispose(); z.dispose(); tinta.dispose(); hoja.geometry.dispose(); return (this.fotos[id] = f.toDataURL());
   }
 }

@@ -1,6 +1,6 @@
 // Todo el sonido se sintetiza: voces de gato, golpes, campana y una melodía de laúd.
 let c, sal, musica, mudo = localStorage.getItem('michis.mudo') === '1';
-const TONO = { champi: 330, urraca: 520, pulgas: 660, parda: 260, fray: 190, raposo: 300, buho: 170, argamasa: 210, garras: 150, fromage: 235, brioche: 140, guardias: 280, ovillos: 740 };
+const TONO = { champi: 330, urraca: 245, pulgas: 660, parda: 260, fray: 190, raposo: 300, buho: 170, argamasa: 210, garras: 150, fromage: 235, brioche: 140, guardias: 280, ovillos: 740 };
 export function despierta() { if (c) { c.resume(); return; } c = new AudioContext(); sal = c.createGain(); sal.gain.value = mudo ? 0 : .5; sal.connect(c.destination); toca(); }
 export const estaMudo = () => mudo;
 export function cambiaMudo() { mudo = !mudo; localStorage.setItem('michis.mudo', mudo ? '1' : '0'); if (sal) sal.gain.value = mudo ? 0 : .5; return mudo; }

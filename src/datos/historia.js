@@ -1,7 +1,7 @@
 // Toda la historia: lugares, objetos, puntos, conversaciones y pistas.
 
 export const PERSONAJES = {
-  champi: 'Champi', urraca: 'Doña Urraca', pulgas: 'Pulgas', parda: 'La Gata Parda', fray: 'Fray Bigotes',
+  champi: 'Michu', urraca: 'Bernabé', pulgas: 'Pulgas', parda: 'La Gata Parda', fray: 'Fray Bigotes',
   raposo: 'Maese Raposo', buho: 'Licenciado Búho', argamasa: 'Maese Argamasa', garras: 'Capitán Garras',
   fromage: 'Monsieur Fromage', brioche: 'General Brioche', guardias: 'Baguette y Croûton', ovillos: 'Los trillizos', voz: 'Mientras tanto',
 };
@@ -83,12 +83,12 @@ const cerrada = (si, t) => ({ si, di: t });
 export const PUNTOS = {
   // ───────────── RÚA VIEJA ─────────────
   'rua.urraca': {
-    nombre: 'Doña Urraca', quien: 'urraca',
+    nombre: 'Bernabé', quien: 'urraca',
     reglas: [
       { con: 'pan', si: ['cap2'], quita: 'pan', marca: 'panListo', di: `
         urraca: ¡Pan! ¡Pan de verdad! ¿Lo has robado?
         champi: Lo he horneado.
-        urraca: Prefería que lo hubieras robado. Me quedaría más tranquila.` },
+        urraca: Prefería que lo hubieras robado. Me quedaría más tranquilo.` },
       { con: 'peces', si: ['cap2'], quita: 'peces', marca: 'pezListo', di: `
         urraca: Una red entera de peces. Y todos con cabeza. ¿No te has comido ni uno?
         champi: Me ofendes.
@@ -102,19 +102,19 @@ export const PUNTOS = {
         champi: ¿Falta? ¡Si esto es Logroño!
         urraca: El último carro de barriles lo pararon los franceses. Lo tienen en su campamento. Al otro lado del Ebro.
         champi: Qué lástima. Pues agua, que es muy sana.
-        parda: Champi. Sin vino la guarnición se amotina, los vecinos se deprimen y yo cierro la taberna.
+        parda: Michu. Sin vino la guarnición se amotina, los vecinos se deprimen y yo cierro la taberna.
         champi: ...Has dicho cerrar la taberna.
         parda: Para siempre.
         champi: ¿Quién ha dicho que yo no iba a ir? Ya estaba yendo.
         urraca: Toma, un bocadillo. No es para ti. Un gato con comida cruza cualquier frontera.
         champi: ¿Y lo de mi estatua sigue en pie?
         urraca: Todavía no está ni en pie. Pero sigue.` },
-      { si: 'cap4listo', di: `urraca: Todo está preparado. Te espero en el puente, Champi. Se llega por el castillo.` },
-      { di: `urraca: Dime, Champi. Y que sea breve, que estoy pasando hambre con dignidad.` },
+      { si: 'cap4listo', di: `urraca: Todo está preparado. Te espero en el puente, Michu. Se llega por el castillo.` },
+      { di: `urraca: Dime, Michu. Y que sea breve, que estoy pasando hambre con dignidad.` },
     ],
     temas: [
       { p: '¿Qué está pasando?', si: '!cap2', marca: 'sabeAsedio', di: `
-        urraca: Franceses, Champi. Miles. Han cerrado los caminos y apuntan con cañones a la muralla.
+        urraca: Franceses, Michu. Miles. Han cerrado los caminos y apuntan con cañones a la muralla.
         champi: ¿Y qué quieren?
         urraca: Logroño.
         champi: ¿Entero? ¿Lo han visto en noviembre?
@@ -164,7 +164,7 @@ export const PUNTOS = {
       { con: 'antorchas', si: 'cap4', di: `
         pulgas: Buenas antorchas. Me sobran setenta: solo tengo treinta gatos.
         pulgas: Pídele los suyos a la Parda y a Maese Argamasa. Con esos, llegamos a cien. O a sesenta que se mueven mucho.` },
-      { di: `pulgas: ¡Hola, Champi! ¿Es verdad que eres un héroe? La Parda dice otra palabra.` },
+      { di: `pulgas: ¡Hola, Michu! ¿Es verdad que eres un héroe? La Parda dice otra palabra.` },
     ],
     temas: [
       { p: '¿Sabes cómo salir de Logroño?', si: '!cap2', di: `
@@ -211,7 +211,7 @@ export const PUNTOS = {
       { di: `champi: Sábanas al viento. Si no fuera un gato serio, ya estaría colgado de ellas. Me he descolgado antes de que miraras.` },
     ],
   },
-  'rua.cartel': mira('Bando del corregidor', '«Se prohíbe salir de la ciudad». Y debajo, a uña: «y a Champi, entrar en la pescadería».'),
+  'rua.cartel': mira('Bando del corregidor', '«Se prohíbe salir de la ciudad». Y debajo, a uña: «y a Michu, entrar en la pescadería».'),
   'rua.taberna': salida('Entrar en la taberna', 'taberna'),
   'rua.plaza': salida('A la plaza de la Redonda', 'plaza', [cerrada('!cap2', `champi: ¿A la plaza? Allí está el Concejo pidiendo voluntarios. Yo voy en dirección opuesta: la taberna.`)]),
   'rua.castillo': salida('Al castillo', 'castillo', [cerrada('!cap4', `champi: Por ahí se va al castillo. Hay soldados, y los soldados pisan sin mirar.`)]),
@@ -231,7 +231,7 @@ export const PUNTOS = {
         parda: Y llévate luz, que abajo no se ve ni la vergüenza.` },
       { con: 'jarra', di: `parda: ¿Llenártela? ¿De qué? El vino está en Francia, o casi.` },
       { si: 'gatosParda', di: `parda: Mis gatos están listos. Han cobrado por adelantado. Lo he apuntado a tu nombre.` },
-      { di: `parda: Champi. Cuarenta y siete sardinas, doce cuencos de leche y una silla.` },
+      { di: `parda: Michu. Cuarenta y siete sardinas, doce cuencos de leche y una silla.` },
     ],
     temas: [
       { p: '¿Qué silla?', di: `
@@ -273,7 +273,7 @@ export const PUNTOS = {
         champi: Tendría que sacarla de aquí un rato.` },
       { con: 'trapo', di: `champi: En seco no sale. Esta deuda tiene más solera que el vino. Hay que mojarlo.` },
       { si: 'deudaBorrada', di: `champi: Limpia como mi conciencia. Las dos, recién.` },
-      { di: `champi: «Champi: 47 sardinas, 12 cuencos, 1 silla». Letra grande, subrayado y un dibujo mío ahorcado.` },
+      { di: `champi: «Michu: 47 sardinas, 12 cuencos, 1 silla». Letra grande, subrayado y un dibujo mío ahorcado.` },
     ],
   },
   'taberna.mesa': {
@@ -510,7 +510,7 @@ export const PUNTOS = {
         champi: De los tejados. Cien gatos. Siempre están ahí, mirando. Por una vez, que hagan algo.
         buho: Es la idea más absurda que he oído en ochenta años.
         champi: Gracias.
-        buho: Me apunto. Habla con Doña Urraca.` },
+        buho: Me apunto. Habla con Bernabé.` },
       { con: 'plan', di: `buho: Interesante. Pero el Concejo querrá también el vino a salvo antes de meterse en más líos. Acaba lo que empezaste.` },
       { con: 'tinta', si: '#pergamino', di: 'buho: Tinta y pergamino. Dicta, y yo pongo la ortografía. ¿Qué escribe el conde de Haro?', elige: [
         ['«Os destruiré a todos».', { di: `buho: Demasiado directo. Un conde nunca dice lo que va a hacer. Se le notaría si no lo hace.` }],
@@ -650,7 +650,7 @@ export const PUNTOS = {
         champi: Tiene algún hilo.` },
       { con: 'jarraVino', di: `fray: No me tientes, hijo. Bueno, sí. No, no. Llévatelo donde haga falta. Corre.` },
       { con: 'sardina', di: `fray: Guárdala para quien la necesite. Yo estoy de ayuno. Entre comidas.` },
-      { di: `fray: Paz y sardinas, hermano Champi.` },
+      { di: `fray: Paz y sardinas, hermano Michu.` },
     ],
     temas: [
       { p: '¿Me dejas tu red?', si: ['cap2', '!redDada'], marca: 'sabeConcha', di: `
@@ -904,9 +904,9 @@ export const PUNTOS = {
 
   // ───────────── PUENTE ─────────────
   'puente.urraca': {
-    nombre: 'Doña Urraca', quien: 'urraca',
+    nombre: 'Bernabé', quien: 'urraca',
     reglas: [
-      { di: 'urraca: Cien gatos esperan tu señal, Champi. ¿Por qué empezamos?', elige: [
+      { di: 'urraca: Cien gatos esperan tu señal, Michu. ¿Por qué empezamos?', elige: [
         ['Que suene la campana.', { di: `
           voz: ¡DOOOONG! Los franceses se despiertan.
           fromage: ¿Qué es eso? ¿Misa? Será misa.
@@ -932,10 +932,10 @@ export const PUNTOS = {
         ] }],
         ['Que salga la sombra.', { di: `brioche: ¿Un gato grande en la pared? Bah. Será uno pequeño cerca de una vela.\nchampi: Pues sí que es listo cuando quiere. Hay que ponerle nervioso antes.` }],
       ], si: '!cap5hecho' },
-      { si: 'cap5hecho', di: 'urraca: Están corriendo, Champi. ¿Cómo quieres que te recuerde la Historia?', elige: [
+      { si: 'cap5hecho', di: 'urraca: Están corriendo, Michu. ¿Cómo quieres que te recuerde la Historia?', elige: [
         ['Con un maullido de los de las cinco de la mañana.', { fin: 'maullido', marca: 'fin', di: `champi: Llevo toda la vida ensayando para esto. MIAAAAAAAAAAAU.\nbrioche: ¡Basta! ¡Basta! ¡Nos rendimos, nos vamos, pero que se calle!` }],
         ['Empujando ese tambor cuesta abajo.', { fin: 'empujon', marca: 'fin', di: `champi: Estaba en el borde. Yo solo soy un gato. No se me puede juzgar.\nguardias: ¡La caballería! ¡Se oye la caballería!` }],
-        ['Con un discurso.', { fin: 'discurso', marca: 'fin', di: `champi: ¡Franceses! Soy Champi, de la Rúa Vieja. Y tengo mucho que decir.\nbrioche: ¡Encima habla! ¡CORRED!\nchampi: Punto primero: mi infancia. ¿Adónde vais? ¡Si solo son treinta puntos!` }],
+        ['Con un discurso.', { fin: 'discurso', marca: 'fin', di: `champi: ¡Franceses! Soy Michu, de la Rúa Vieja. Y tengo mucho que decir.\nbrioche: ¡Encima habla! ¡CORRED!\nchampi: Punto primero: mi infancia. ¿Adónde vais? ¡Si solo son treinta puntos!` }],
       ] },
     ],
   },
@@ -989,7 +989,7 @@ export const ENTRADAS = {
       fray: Es lo primero que se quema. Por el alcohol.
       champi: Fray, sujétame la dignidad. Vuelvo a Logroño.
       urraca: Vaya, vaya. El fugitivo.
-      champi: ¡Doña Urraca! No huía. Exploraba. Muy rápido y hacia fuera.
+      champi: ¡Bernabé! No huía. Exploraba. Muy rápido y hacia fuera.
       urraca: El Concejo te propone un trato. Trae pan y pez para la ciudad y olvidamos esto. Y al que salve Logroño le ponen una estatua.
       champi: ¿De qué tamaño?
       urraca: Eso ya lo hablaremos.` },
@@ -1001,7 +1001,7 @@ export const ENTRADAS = {
   puente: [{ marca: 'cap5', di: `
     voz: Noche del 10 de junio de 1521, víspera de San Bernabé.
     pulgas: Ya estamos todos. Bueno, falta Tejas, que sigue durmiendo.
-    urraca: Sin espadas y sin cañones, Champi. ¿Estás seguro?
+    urraca: Sin espadas y sin cañones, Michu. ¿Estás seguro?
     champi: Nunca. Pero se me da muy bien que no se note.` }],
 };
 
@@ -1012,7 +1012,7 @@ export const HITOS = [
 
 // [hecho, pista, condición]: en orden.
 export const PISTAS = [
-  ['sabeDeuda', 'Doña Urraca dice que la Gata Parda conoce un pasadizo. Voy a la taberna a preguntarle.', '!cap2'],
+  ['sabeDeuda', 'Bernabé dice que la Gata Parda conoce un pasadizo. Voy a la taberna a preguntarle.', '!cap2'],
   ['cuerdaCogida', 'El carro volcado de la Rúa Vieja tiene una cuerda. Al pozo le falta una.', '!cap2'],
   ['trapoCogido', 'Mi deuda está en la pizarra. Con un trapo se borra. Hay uno en la mesa de la taberna.', '!cap2'],
   ['pozoListo', 'La cuerda, al pozo. Se elige en la mochila y se toca el pozo.', '#cuerda'],
@@ -1035,14 +1035,14 @@ export const PISTAS = [
   ['masaHecha', 'Harina y agua se amasan: las junto en la mochila.', 'harinaDada'],
   ['hornoEncendido', 'El horno de la plaza necesita brasas. Pala de la obra y fragua.', 'cap2'],
   ['panHecho', 'Horno encendido y masa lista. ¡A hornear!', 'masaHecha'],
-  ['panListo', 'Doña Urraca espera el pan en la Rúa Vieja.', 'panHecho'],
+  ['panListo', 'Bernabé espera el pan en la Rúa Vieja.', 'panHecho'],
   ['redDada', 'Fray Bigotes, en el soto, tiene una red, pero perdió su concha a los dados con el Capitán Garras, en la muralla. El capitán la cambia por atención.', 'cap2'],
   ['ovilloDado', 'Los trillizos de la plaza cambian su ovillo por algo que suene.', 'subeCascabel'],
   ['farolCogido', 'En la muralla hay un farol. De noche se pesca con luz.', 'cap2'],
   ['luzRio', 'El farol se enciende en la fragua o en la chimenea, y luego va a la barca de Fray Bigotes.', 'cap2'],
   ['pescado', 'La red se remienda con el ovillo, en la mochila. Luego, al río.', ['redDada', 'ovilloDado']],
-  ['pezListo', 'Los peces, a Doña Urraca.', 'pescado'],
-  ['cap3', 'Pan y pez entregados. Doña Urraca tiene algo que decir.', ['panListo', 'pezListo']],
+  ['pezListo', 'Los peces, a Bernabé.', 'pescado'],
+  ['cap3', 'Pan y pez entregados. Bernabé tiene algo que decir.', ['panListo', 'pezListo']],
   ['amigo', 'El campamento francés está pasando el soto. El centinela tiene hambre y yo un bocadillo.', 'cap3'],
   ['taponado', 'La Marquesa es muy delicada de la boca. Y a mí me sobra masa que crece.', 'amigo'],
   ['botonCogido', 'En los uniformes tendidos hay una boina y un botón.', 'amigo'],
@@ -1065,7 +1065,7 @@ export const PISTAS = [
   ['cartaDada', 'La carta se junta con el sello y se la lleva Fromage.', 'cartaEscrita'],
   ['cap5', 'Todo listo. Al puente, por el castillo.', 'cap4listo'],
   ['cap5hecho', 'El general lo contó en orden: primero el rumor, luego el ruido, después las luces y al final él.', 'cap5'],
-  ['fin', 'Un héroe remata. Hablo con Doña Urraca.', 'cap5hecho'],
+  ['fin', 'Un héroe remata. Hablo con Bernabé.', 'cap5hecho'],
 ];
 
 export const FINALES = {
